@@ -4,6 +4,7 @@
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const {releaseTestJobs} = require('./smoke-jobs.cjs');
 async function scenario(window, backend, language) {
   const started = performance.now();
   const output = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'daemons-companion-connected-')));
@@ -195,6 +196,7 @@ async function scenario(window, backend, language) {
     model_calls: 0, telegram_calls: 0, services_started: 0, real_installation_verified: false };
 }
 async function run(window, backend, instances) {
+  const staleJobs = (await releaseTestJobs()).length;
   const prepare = backend.prepare;
   const results = [];
   const traces = [];
@@ -327,7 +329,7 @@ async function run(window, backend, instances) {
   const newInstances = await newInstanceTrial(window, backend, instances, output);
   const testNode=(await require('node:util').promisify(require('node:child_process').execFile)('node',['-p','process.execPath'],{timeout:10000})).stdout.trim();
   const nativeInstances=await require('./instances-native.cjs').run({nodePath:testNode});
-  return {schema:'daemon.desktop-localization.smoke.v1', status:'passed', platform:process.platform,
+  return {schema:'daemon.desktop-localization.smoke.v1', status:'passed', platform:process.platform, stale_test_jobs_released:staleJobs,
     screenshots:output, scenarios:results, host_interface_feedback:hostInterfaceFeedback, host_addition:hostAddition, appearance, new_instances:newInstances, instance_inventory:true, host_status_emphasized:true, health_and_diagnostic_exports:true,contextual_health_export:true,obsidian_ipc:true,external_obsidian_launch:false, daemon_settings:daemonSettings, network, backup, discard, removal, native_instances:nativeInstances, instance_ui_elapsed_ms:instanceElapsed, model_calls:0, telegram_calls:0, services_registered:process.platform==='darwin'?10:2, personal_services_started:0,
     engine_requests_identical:true, english_default:true, preference_persistence:true, draft_preservation:true, secret_preservation:true,
     cancellation:true, unknown_error_original_preserved:true, real_installation_verified:false};
@@ -522,16 +524,18 @@ async function newInstanceTrial(window, backend, instances, output) {
   return {status:'passed',elapsed_ms:Math.round(performance.now()-started),empty_inventory:true,separate_roots:true,resume_older_root_after_reload:true,diagnostic_bound_to_root:true,report_read_does_not_select:true,completed_not_resumable:true,unreadable_not_resumable:true,existing_profiles_preserved:true,real_host_download:false,model_calls:0,telegram_calls:0};
 }
 async function runDiscard(window,backend,instances) {
+  const staleJobs=(await releaseTestJobs()).length;
   const output=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'daemons-discard-native-')));
   backend.smokeRuntime=await backend.prepare(new AbortController().signal);
   window.setSize(1040,780);
-  return {schema:'daemon.desktop-discard.smoke.v1',screenshots:output,...await discardTrial(window,backend,instances,output)};
+  return {schema:'daemon.desktop-discard.smoke.v1',screenshots:output,stale_test_jobs_released:staleJobs,...await discardTrial(window,backend,instances,output)};
 }
 async function runRemoval(window,backend,instances) {
+  const staleJobs=(await releaseTestJobs()).length;
   const output=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'daemons-removal-native-')));
   backend.smokeRuntime=await backend.prepare(new AbortController().signal);
   window.setSize(1040,780);
-  return {schema:'daemon.desktop-removal.smoke.v1',screenshots:output,...await removalTrial(window,backend,instances,output)};
+  return {schema:'daemon.desktop-removal.smoke.v1',screenshots:output,stale_test_jobs_released:staleJobs,...await removalTrial(window,backend,instances,output)};
 }
 module.exports = {run,runDiscard,runRemoval};
 
@@ -926,9 +930,11 @@ async function removalTrial(window,backend,instances,output) {
     await captureRemoval('removal-complete.png');
     return {status:'passed',elapsed_ms:Math.round(performance.now()-started),real_packaged_ipc:true,real_python_engine:true,native_launchd:true,typed_confirmation:true,installation_name_confirmation:true,explicit_consequences:true,detached_host_labels:true,cancel_preserved:true,bilingual:true,detach_then_uninstall:true,memory_retained_until_chosen:true,memory_deletion_confirmed_twice:true,memory_to_trash:true,personal_services_changed:0};
   } finally {
-    await invoke(['stop',metadata]);
-    Object.assign(instances,prior);backend.settingsRuntime=priorRuntime;backend.setupHomes=priorHomes;
-    await evaluate("removalState.plan=null;removalState.busy=false;state.error='';state.page='instances';refreshInstances()");
+    try {await stopTrialJobs(invoke,metadata,root);}
+    finally {
+      Object.assign(instances,prior);backend.settingsRuntime=priorRuntime;backend.setupHomes=priorHomes;
+      await evaluate("removalState.plan=null;removalState.busy=false;state.error='';state.page='instances';refreshInstances()");
+    }
   }
 }
 
@@ -1012,9 +1018,23 @@ async function discardTrial(window,backend,instances,output) {
     return {status:'passed',elapsed_ms:Math.round(performance.now()-started),real_packaged_ipc:true,real_python_engine:true,native_launchd_jobs_removed:4,cancel_preserved:true,bilingual:true,filesystem_failure_and_retry:true,diagnostic_without_private_paths:true,memory_trashed_exact:true,memory_cancel_preserved:true,reload_removed_card:true,personal_services_changed:0};
   } finally {
     await fs.chmod(path.join(attempt,'source'),0o700).catch(()=>{});
-    await invoke(['stop',metadata]);Object.assign(instances,prior);backend.settingsRuntime=priorRuntime;backend.setupHomes=priorHomes;
-    await evaluate("discardState.plan=null;discardState.busy=false;state.error='';state.page='instances';refreshInstances()");
+    try {await stopTrialJobs(invoke,metadata,root);}
+    finally {
+      Object.assign(instances,prior);backend.settingsRuntime=priorRuntime;backend.setupHomes=priorHomes;
+      await evaluate("discardState.plan=null;discardState.busy=false;state.error='';state.page='instances';refreshInstances()");
+    }
   }
+}
+
+// The fixture registers real launchd jobs, most of which restart on their own.
+// Stop them through the fixture, then release anything still loaded from this
+// trial's folder, so a failed stop can never leave them running.
+async function stopTrialJobs(invoke,metadata,root) {
+  let failure=null;
+  try {await invoke(['stop',metadata]);} catch(error) {failure=error;}
+  const left=await releaseTestJobs({within:root});
+  if(failure)throw failure;
+  if(left.length)throw new Error('Trial launchd jobs were still loaded after the fixture stopped them: '+left.length);
 }
 
 // Real renderer/preload/IPC/coordinator, with a synthetic review boundary only.

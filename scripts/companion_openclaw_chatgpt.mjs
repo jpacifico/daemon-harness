@@ -42,7 +42,7 @@ export async function connect({root,profile,emit,signal,login=true,forceLogin=fa
  }
  const available=new Set(catalog.providers.openai.models.map(m=>m.id));
  // Same identifiers and order as SUPPORTED_MODELS (setup/model_selection.py).
- const approved=['gpt-6.2-astra','gpt-6.2-sol','gpt-6-astra'];
+ const approved=['gpt-6.2-astra','gpt-6.3-astra','gpt-6.2-sol','gpt-6-astra'];
  const models=approved.filter(id=>available.has(id));
  // Public provider API returns already-filtered rows, not the raw upstream response.
  // Only fixed model identifiers/counts cross this bridge, never arbitrary metadata.

@@ -52,6 +52,7 @@ def parse_catalog(raw: str) -> tuple[ModelChoice, ...]:
 # comes from the connected account; this is never an offline catalog fallback.
 SUPPORTED_MODELS = (
     ModelChoice('gpt-6.2-astra', 'GPT-6.2 Astra', 'Recommended'),
+    ModelChoice('gpt-6.3-astra', 'GPT-6.3 Astra'),
     ModelChoice('gpt-6.2-sol', 'GPT-6.2 Sol'),
     ModelChoice('gpt-6-astra', 'GPT-6 Astra'),
 )

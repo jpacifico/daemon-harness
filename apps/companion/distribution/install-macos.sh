@@ -5,9 +5,9 @@ daemons_install() (
     set -eu
     umask 077
     daemon_repo=jpacifico/daemon-harness
-    daemon_tag=companion-v0.11.21
+    daemon_tag=companion-v0.11.22
     daemon_asset=Daemons-Companion-macOS-arm64.dmg
-    daemon_sha=1f2c1e7e3a6a9f3c958a0e79651223d9ab81f5ba3ef990006b810556283791f1
+    daemon_sha=e7813dfff448cc4a14b78d51f7fa783a535c0a06be860e34d92de96f7868306d
     daemon_dest="$HOME/Applications"
     daemon_package=
     daemon_launch=yes

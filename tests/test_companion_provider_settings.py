@@ -308,7 +308,7 @@ def test_a_subscription_daemon_changes_its_model_and_private_codex_in_place(daem
 def test_a_retired_model_keeps_its_daemon_recognised(daemon):
     from daemons_companion.setup.model_selection import ACCEPTED_MODELS, SUPPORTED_MODELS
     assert "gpt-6.1-sol" in ACCEPTED_MODELS and "gpt-6.1-sol" not in {m.identifier for m in SUPPORTED_MODELS}
-    assert [m.identifier for m in SUPPORTED_MODELS] == ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra"]
+    assert [m.identifier for m in SUPPORTED_MODELS] == ["gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-astra"]
     assert native_config("codex_cli", "gpt-6.1-sol", "1", 1)["agents"]["defaults"]["model"]["primary"] == "openai/gpt-6.1-sol"
     with pytest.raises(ValueError):
         native_config("codex_cli", "gpt-5.6-terra", "1", 1)

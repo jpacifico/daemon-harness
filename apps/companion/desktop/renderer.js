@@ -1208,7 +1208,7 @@ async function startHostAddition(id) {
 }
 
 function modelCatalogBody(c) {
- const allowed=['gpt-6.2-astra','gpt-6.3-astra','gpt-6.2-sol','gpt-6-astra'];
+ const allowed=['gpt-6.3-astra','gpt-6.2-astra','gpt-6.2-sol','gpt-6-astra'];
  if(!c||!Array.isArray(c.models)||!c.models.every(m=>allowed.includes(m.id)&&['offered','absent-native'].includes(m.status)))return '';
  const tr=key=>escape(locale.t(key,language));
  const missing=c.models.filter(m=>m.status==='absent-native').map(m=>m.id);

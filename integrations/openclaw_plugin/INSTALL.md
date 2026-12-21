@@ -15,7 +15,7 @@ attachment and removal; the app does not replace a daemon's host.
 - **Model:** ChatGPT sign-in, listed first as recommended, or an OpenAI or
   Anthropic API key. The pinned OpenClaw provider owns
   the device-code login, credential refresh and account-model discovery;
-  GPT-6.2 Astra, GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Astra are offered when the host's list
+  GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol and GPT-6 Astra are offered when the host's list
   returns them. OpenClaw `2026.10.7` does not list the GPT-6.2 models.
   Credentials stay in the private host profile; no Hermes sign-in is copied.
   A first daemon also connects a separate private Codex session (Codex CLI

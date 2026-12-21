@@ -51,8 +51,8 @@ def parse_catalog(raw: str) -> tuple[ModelChoice, ...]:
 # Product selection, explicitly approved for this installer. Availability still
 # comes from the connected account; this is never an offline catalog fallback.
 SUPPORTED_MODELS = (
-    ModelChoice('gpt-6.2-astra', 'GPT-6.2 Astra', 'Recommended'),
-    ModelChoice('gpt-6.3-astra', 'GPT-6.3 Astra'),
+    ModelChoice('gpt-6.3-astra', 'GPT-6.3 Astra', 'Recommended'),
+    ModelChoice('gpt-6.2-astra', 'GPT-6.2 Astra'),
     ModelChoice('gpt-6.2-sol', 'GPT-6.2 Sol'),
     ModelChoice('gpt-6-astra', 'GPT-6 Astra'),
 )
@@ -82,7 +82,7 @@ def select_model(ui, load, previous: str = '', *, resume=False, show_unavailable
             ui.say('Saved model is available. Continuing setup.')
             return previous
         resume = False
-        ui.say('Choose your daemon model. GPT-6.2 Astra is recommended; account limits still apply.')
+        ui.say('Choose your daemon model. GPT-6.3 Astra is recommended; account limits still apply.')
         missing = [item.label for item in SUPPORTED_MODELS if item.identifier not in available]
         if missing and show_unavailable:
             ui.say('Not listed by the connected host: ' + ', '.join(missing) + '.')

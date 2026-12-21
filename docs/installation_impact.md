@@ -195,7 +195,7 @@ for a retry or another model.
 With ChatGPT, the host signs in natively and the daemon's maintenance uses a
 separate private Codex session (Codex CLI `0.170.0`, installed inside the
 private installation; a Codex already on the computer is not used). The models
-offered are GPT-6.2 Astra (recommended), GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Astra, when the
+offered are GPT-6.3 Astra (recommended), GPT-6.2 Astra, GPT-6.2 Sol and GPT-6 Astra, when the
 account's model list returns them; ChatGPT lists the GPT-6.2 models only to a
 recent client. On OpenClaw the host's own list decides: OpenClaw `2026.10.7`,
 kept by daemons created earlier, does not list the GPT-6.2 models. A daemon

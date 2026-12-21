@@ -10,9 +10,9 @@
     $ErrorActionPreference = 'Stop'
     Set-StrictMode -Version Latest
     $daemonRepo = 'jpacifico/daemon-harness'
-    $daemonTag = 'companion-v0.11.20'
+    $daemonTag = 'companion-v0.11.21'
     $daemonAsset = 'Daemons-Companion-Windows-x64.exe'
-    $daemonDigest = '7c7278643c9cb08def8ecd8195436d453f84eb185a51080d3ec699e3fa6ac47c'
+    $daemonDigest = 'd729830062eef37a6ca41106aab0e2df622103e35fc95d2ad9bb4570109041fa'
     $daemonScratch = $null
     try {
         if ([Environment]::OSVersion.Platform -ne 'Win32NT') { throw 'This package requires Windows.' }
